@@ -1,2 +1,18 @@
 # Agent UI mocks
 mocks/
+
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local SQLite database files
+data/*.db
+data/*.db-wal
+data/*.db-shm
