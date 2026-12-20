@@ -3,8 +3,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from loguru import logger
 
 from config import Settings, load_settings
+from logging_config import configure_logging
 from repositories.lookup_repository import LookupRepository
 from routers.health_router import router as health_router
 from routers.lookup_router import router as lookup_router
@@ -19,6 +21,7 @@ def create_app(
     provider: DecisionModelProvider | None = None,
 ) -> FastAPI:
     active_settings = settings or load_settings()
+    configure_logging(active_settings.log_level)
     active_repository = repository or LookupRepository(active_settings.database_path)
     active_provider = provider or create_decision_provider(active_settings)
     lookup_service = LookupService(
@@ -31,7 +34,15 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
         active_repository.initialize()
+        logger.info(
+            "startup provider={} model={} database={} cache_ttl_days={}",
+            active_settings.llm_provider,
+            active_settings.llm_model,
+            active_settings.database_path,
+            active_settings.cache_ttl_days,
+        )
         yield
+        logger.info("shutdown closing database")
         active_repository.close()
 
     app = FastAPI(

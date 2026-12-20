@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115.0",
     "google-genai>=3.2.0",
+    "loguru>=0.7.3",
     "pydantic>=2.10.0",
     "pydantic-settings>=2.7.0",
     "sqlalchemy>=2.0.36",
@@ -32,7 +33,7 @@ src = ["src", "tests"]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["config", "data", "main", "models", "repositories", "routers", "schemas", "services"]
+known-first-party = ["config", "data", "logging_config", "main", "models", "repositories", "routers", "schemas", "services"]
 
 [tool.ty.environment]
 root = ["./src"]

@@ -1,3 +1,7 @@
+import time
+
+from loguru import logger
+
 from data.countries import find_country
 from repositories.lookup_repository import LookupRepository
 from schemas.decision import DecisionResponse
@@ -185,11 +189,18 @@ class LookupService:
             max_age_days=self.cache_ttl_days,
         )
         if cached_record is not None:
+            logger.info(
+                "lookup cache_hit normalized={!r} model={}",
+                validated.normalized_input,
+                self.provider.model_name,
+            )
             response = NameLookupResponse.model_validate(cached_record.result)
             return response.model_copy(update={"cached": True})
 
+        started_at = time.perf_counter()
         decision_request = build_decision_request(validated)
         decision_response = self.provider.evaluate_questions(decision_request)
+        duration_ms = round((time.perf_counter() - started_at) * 1000)
         response = self.build_lookup_response(validated, decision_response)
 
         estimated_cost_usd = calculate_lookup_cost_usd(
@@ -204,6 +215,16 @@ class LookupService:
             result=response.model_dump(mode="json"),
             input_tokens=decision_response.input_tokens,
             estimated_cost_usd=estimated_cost_usd,
+        )
+        logger.info(
+            "lookup cache_miss normalized={!r} model={} is_name={} "
+            "input_tokens={} cost_usd={:.6f} duration_ms={}",
+            validated.normalized_input,
+            self.provider.model_name,
+            response.is_name,
+            decision_response.input_tokens,
+            estimated_cost_usd,
+            duration_ms,
         )
         return response
 

@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     database_path: Path = Path("../data/whoami.db")
     cache_ttl_days: int = Field(default=30, ge=1)
     min_name_probability: float = Field(default=0.5, ge=0.0, le=1.0)
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     cors_origins: list[str] = Field(
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
     )
