@@ -35,7 +35,7 @@ def create_app(
         active_repository.close()
 
     app = FastAPI(
-        title="WhoAreYou API",
+        title="whoami API",
         version="0.1.0",
         lifespan=lifespan,
     )

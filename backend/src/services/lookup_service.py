@@ -13,7 +13,6 @@ from services.providers.base import DecisionModelProvider
 from services.question_builder import (
     COMMONALITY_LABELS,
     DECADE_OPTIONS,
-    NameSplitOption,
     build_candidate_name_splits,
     build_decision_request,
 )
@@ -21,7 +20,6 @@ from services.validation_service import validate_name_input
 
 MAX_ORIGINS = 4
 MIN_ORIGIN_PERCENT = 2
-PROBABILITY_FLOOR = 1e-6
 
 
 def probability_to_percent(value: float) -> int:
@@ -29,36 +27,10 @@ def probability_to_percent(value: float) -> int:
     return round(clamped * 100)
 
 
-def score_name_split(split: NameSplitOption, decision: DecisionResponse) -> float:
-    order_answer = decision.choices.get("name_order")
-    order_prob = order_answer.probabilities.get(split.order, 0.5) if order_answer else 0.5
-    score = max(order_prob, PROBABILITY_FLOOR)
-
-    for index in split.given_indices:
-        role_answer = decision.choices.get(f"token_{index}_role")
-        given_prob = role_answer.probabilities.get("given_name", 0.5) if role_answer else 0.5
-        score *= max(given_prob, PROBABILITY_FLOOR)
-
-    for index in split.family_indices:
-        role_answer = decision.choices.get(f"token_{index}_role")
-        family_prob = role_answer.probabilities.get("family_name", 0.5) if role_answer else 0.5
-        score *= max(family_prob, PROBABILITY_FLOOR)
-
-    return score
-
-
-def select_best_name_split(
-    tokens: tuple[str, ...],
-    decision: DecisionResponse,
-) -> NameSplitOption:
-    candidates = build_candidate_name_splits(tokens)
-    return max(candidates, key=lambda split: score_name_split(split, decision))
-
-
 def build_name_parts(
     validated_name: ValidatedName,
     decision: DecisionResponse,
-) -> tuple[list[NamePartPrediction], bool]:
+) -> tuple[list[NamePartPrediction], tuple[int, ...]]:
     tokens = validated_name.tokens
 
     if len(tokens) == 1:
@@ -66,42 +38,35 @@ def build_name_parts(
         given_prob = role_answer.probabilities.get("given_name", 0.5) if role_answer else 0.5
         given_percent = probability_to_percent(given_prob)
         family_percent = 100 - given_percent
-        is_surname_only = family_percent > given_percent
+        given_indices = (0,) if given_percent >= family_percent else ()
 
         parts = [
             NamePartPrediction(role="Given name", probability=given_percent),
             NamePartPrediction(role="Family name", probability=family_percent),
         ]
         parts.sort(key=lambda part: part.probability, reverse=True)
-        return parts, is_surname_only
+        return parts, given_indices
 
-    chosen_split = select_best_name_split(tokens, decision)
-    given_value = " ".join(tokens[index] for index in chosen_split.given_indices)
-    family_value = " ".join(tokens[index] for index in chosen_split.family_indices)
-
-    given_scores = [
-        decision.choices[f"token_{index}_role"].probabilities.get("given_name", 0.5)
-        for index in chosen_split.given_indices
-        if f"token_{index}_role" in decision.choices
-    ]
-    family_scores = [
-        decision.choices[f"token_{index}_role"].probabilities.get("family_name", 0.5)
-        for index in chosen_split.family_indices
-        if f"token_{index}_role" in decision.choices
-    ]
-
-    given_percent = probability_to_percent(
-        sum(given_scores) / len(given_scores) if given_scores else 0.5
-    )
-    family_percent = probability_to_percent(
-        sum(family_scores) / len(family_scores) if family_scores else 0.5
-    )
+    candidate_splits = build_candidate_name_splits(tokens)
+    split_answer = decision.choices.get("best_first_last")
+    selected_key = split_answer.choice if split_answer else "given_first_1"
+    chosen_split = candidate_splits.get(selected_key) or next(iter(candidate_splits.values()))
+    split_prob = split_answer.probabilities.get(chosen_split.key, 0.5) if split_answer else 0.5
+    split_percent = probability_to_percent(split_prob)
 
     parts = [
-        NamePartPrediction(role="Given name", value=given_value, probability=given_percent),
-        NamePartPrediction(role="Family name", value=family_value, probability=family_percent),
+        NamePartPrediction(
+            role="Given name",
+            value=chosen_split.given_text,
+            probability=split_percent,
+        ),
+        NamePartPrediction(
+            role="Family name",
+            value=chosen_split.family_text,
+            probability=split_percent,
+        ),
     ]
-    return parts, False
+    return parts, chosen_split.given_indices
 
 
 def build_country_origins(decision: DecisionResponse) -> list[CountryOriginPrediction]:
@@ -138,12 +103,19 @@ def build_country_origins(decision: DecisionResponse) -> list[CountryOriginPredi
     return origins
 
 
-def build_sex_prediction(decision: DecisionResponse, is_surname_only: bool) -> SexPrediction | None:
-    if is_surname_only:
+def build_sex_prediction(
+    decision: DecisionResponse,
+    given_indices: tuple[int, ...],
+) -> SexPrediction | None:
+    if not given_indices:
         return None
 
-    sex_answer = decision.choices.get("sex")
-    male_prob = sex_answer.probabilities.get("male", 0.5) if sex_answer else 0.5
+    male_probs = [
+        decision.choices[f"token_{index}_sex"].probabilities.get("male", 0.5)
+        for index in given_indices
+        if f"token_{index}_sex" in decision.choices
+    ]
+    male_prob = sum(male_probs) / len(male_probs) if male_probs else 0.5
     male_percent = probability_to_percent(male_prob)
     female_percent = 100 - male_percent
 
@@ -157,32 +129,30 @@ def build_sex_prediction(decision: DecisionResponse, is_surname_only: bool) -> S
 
 def build_decade_popularity(
     decision: DecisionResponse,
-    is_surname_only: bool,
+    given_indices: tuple[int, ...],
 ) -> list[DecadePopularity]:
-    if is_surname_only:
+    if not given_indices:
         return []
 
-    score_answer = decision.scores.get("birth_decade")
-    if score_answer is not None and score_answer.probabilities:
-        return [
-            DecadePopularity(
-                decade=decade,
-                probability=probability_to_percent(score_answer.probabilities.get(index, 0.0)),
-            )
-            for index, decade in enumerate(DECADE_OPTIONS)
-        ]
+    score_answers = [
+        decision.scores[f"token_{index}_birth_decade"]
+        for index in given_indices
+        if f"token_{index}_birth_decade" in decision.scores
+        and decision.scores[f"token_{index}_birth_decade"].probabilities
+    ]
+    if not score_answers:
+        return []
 
-    choice_answer = decision.choices.get("birth_decade")
-    if choice_answer is not None:
-        return [
-            DecadePopularity(
-                decade=decade,
-                probability=probability_to_percent(choice_answer.probabilities.get(decade, 0.0)),
-            )
-            for decade in DECADE_OPTIONS
-        ]
-
-    return []
+    return [
+        DecadePopularity(
+            decade=decade,
+            probability=probability_to_percent(
+                sum(answer.probabilities.get(decade_index, 0.0) for answer in score_answers)
+                / len(score_answers)
+            ),
+        )
+        for decade_index, decade in enumerate(DECADE_OPTIONS)
+    ]
 
 
 def build_commonality(decision: DecisionResponse) -> tuple[int, str]:
@@ -252,10 +222,10 @@ class LookupService:
                 model_used=self.provider.model_name,
             )
 
-        parts, is_surname_only = build_name_parts(validated, decision)
+        parts, given_indices = build_name_parts(validated, decision)
         origins = build_country_origins(decision)
-        sex = build_sex_prediction(decision, is_surname_only)
-        decades = build_decade_popularity(decision, is_surname_only)
+        sex = build_sex_prediction(decision, given_indices)
+        decades = build_decade_popularity(decision, given_indices)
         commonality, commonality_label = build_commonality(decision)
 
         return NameLookupResponse(

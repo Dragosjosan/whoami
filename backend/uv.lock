@@ -1337,7 +1337,7 @@ wheels = [
 ]
 
 [[package]]
-name = "whoareyou-backend"
+name = "whoami-backend"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

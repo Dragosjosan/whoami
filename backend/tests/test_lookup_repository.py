@@ -5,7 +5,7 @@ from repositories.lookup_repository import LookupRepository
 
 
 def test_saves_and_retrieves_fresh_cached_lookup(tmp_path: Path) -> None:
-    repository = LookupRepository(tmp_path / "nested" / "whoareyou.db")
+    repository = LookupRepository(tmp_path / "nested" / "whoami.db")
     repository.initialize()
 
     saved_at = datetime(2026, 12, 1, 10, 0, 0, tzinfo=UTC)
@@ -36,7 +36,7 @@ def test_saves_and_retrieves_fresh_cached_lookup(tmp_path: Path) -> None:
 
 
 def test_ignores_entries_older_than_30_days(tmp_path: Path) -> None:
-    repository = LookupRepository(tmp_path / "whoareyou.db")
+    repository = LookupRepository(tmp_path / "whoami.db")
     repository.initialize()
 
     saved_at = datetime(2026, 11, 1, 10, 0, 0, tzinfo=UTC)
@@ -61,7 +61,7 @@ def test_ignores_entries_older_than_30_days(tmp_path: Path) -> None:
 
 
 def test_model_switch_invalidates_previous_cache_and_creates_new_row(tmp_path: Path) -> None:
-    repository = LookupRepository(tmp_path / "whoareyou.db")
+    repository = LookupRepository(tmp_path / "whoami.db")
     repository.initialize()
 
     now = datetime(2026, 12, 15, 12, 0, 0, tzinfo=UTC)

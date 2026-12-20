@@ -21,7 +21,7 @@ def test_health_and_lookup_endpoints(tmp_path: Path) -> None:
     settings = Settings(
         llm_provider="mock",
         llm_model="mock-decision-1",
-        database_path=tmp_path / "whoareyou.db",
+        database_path=tmp_path / "whoami.db",
     )
     app = create_app(settings=settings)
 
@@ -61,7 +61,7 @@ def test_lookup_returns_502_when_provider_fails(tmp_path: Path) -> None:
     settings = Settings(
         llm_provider="mock",
         llm_model="failing-model",
-        database_path=tmp_path / "whoareyou.db",
+        database_path=tmp_path / "whoami.db",
     )
     app = create_app(settings=settings, provider=FailingProvider())
 

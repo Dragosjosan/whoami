@@ -30,22 +30,16 @@
 }
 
 .wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
   font-family: var(--font-mono);
+  font-size: var(--text-xl);
   font-weight: var(--weight-semibold);
-  letter-spacing: 0.06em;
-  color: var(--ink);
+  letter-spacing: -0.02em;
+  color: var(--ink-soft);
   white-space: nowrap;
 }
 
-.wordmark-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--accent);
-  flex-shrink: 0;
+.wordmark span {
+  color: var(--accent);
 }
 
 .brand-sep {

@@ -11,7 +11,7 @@ def create_decision_provider(settings: Settings) -> DecisionModelProvider:
 
     if settings.llm_provider == "jev":
         if not settings.typesafe_api_key:
-            raise ValueError("WHOAREYOU_TYPESAFE_API_KEY is required when llm_provider is 'jev'.")
+            raise ValueError("WHOAMI_TYPESAFE_API_KEY is required when llm_provider is 'jev'.")
         return JevDecisionProvider(
             model=settings.llm_model,
             api_key=settings.typesafe_api_key,
@@ -20,7 +20,7 @@ def create_decision_provider(settings: Settings) -> DecisionModelProvider:
 
     if settings.llm_provider == "gemini":
         if not settings.gemini_api_key:
-            raise ValueError("WHOAREYOU_GEMINI_API_KEY is required when llm_provider is 'gemini'.")
+            raise ValueError("WHOAMI_GEMINI_API_KEY is required when llm_provider is 'gemini'.")
         return GeminiDecisionProvider(
             model=settings.llm_model,
             api_key=settings.gemini_api_key,

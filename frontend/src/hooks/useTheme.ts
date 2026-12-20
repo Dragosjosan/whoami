@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import type { ThemeMode } from "../types/lookup";
 
-const STORAGE_KEY = "whoareyou-theme";
+const STORAGE_KEY = "whoami-theme";
 
 function readInitialTheme(): ThemeMode {
   try {

@@ -14,8 +14,7 @@ export function TopBar({ theme, onToggleTheme }: TopBarProps) {
       <div className="container topbar-inner">
         <h1 className="brand-line">
           <span className="wordmark">
-            <span className="wordmark-dot" />
-            WHO ARE YOU?
+            <span aria-hidden="true">&gt;</span>whoami<span aria-hidden="true">_</span>
           </span>
           <span className="brand-sep" aria-hidden="true">
             —

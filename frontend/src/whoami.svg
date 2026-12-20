@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>whoami</title>
+  <rect width="32" height="32" rx="6" fill="#007b8f"/>
+  <path d="m6 9 9 7-9 7m10 0h10" stroke="#fff" stroke-width="3" fill="none"/>
+</svg>

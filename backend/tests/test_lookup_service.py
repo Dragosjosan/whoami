@@ -22,7 +22,7 @@ class CountingProvider(DecisionModelProvider):
 
 
 def test_caches_normalized_lookups_and_invalidates_on_model_switch(tmp_path: Path) -> None:
-    repository = LookupRepository(tmp_path / "whoareyou.db")
+    repository = LookupRepository(tmp_path / "whoami.db")
     repository.initialize()
 
     first_provider = CountingProvider(MockDecisionProvider(model="jev-1.16.0"))
@@ -53,7 +53,7 @@ def test_caches_normalized_lookups_and_invalidates_on_model_switch(tmp_path: Pat
 
 
 def test_rejects_and_caches_non_personal_names(tmp_path: Path) -> None:
-    repository = LookupRepository(tmp_path / "whoareyou.db")
+    repository = LookupRepository(tmp_path / "whoami.db")
     repository.initialize()
 
     provider = CountingProvider(MockDecisionProvider())
@@ -71,7 +71,7 @@ def test_rejects_and_caches_non_personal_names(tmp_path: Path) -> None:
 
 
 def test_handles_single_token_surname_and_unisex_names(tmp_path: Path) -> None:
-    repository = LookupRepository(tmp_path / "whoareyou.db")
+    repository = LookupRepository(tmp_path / "whoami.db")
     repository.initialize()
     service = LookupService(repository=repository, provider=MockDecisionProvider())
 
@@ -89,4 +89,12 @@ def test_handles_single_token_surname_and_unisex_names(tmp_path: Path) -> None:
     assert unisex_result.sex.male == 53
     assert unisex_result.sex.female == 47
     assert len(unisex_result.decades) == 8
+
+    reversed_result = service.lookup_name("Iacob Diana")
+    assert reversed_result.parts[0].role == "Given name"
+    assert reversed_result.parts[0].value == "Diana"
+    assert reversed_result.parts[1].role == "Family name"
+    assert reversed_result.parts[1].value == "Iacob"
+    assert reversed_result.sex is not None
+    assert reversed_result.sex.label == "Female"
     repository.close()
