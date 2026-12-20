@@ -34,7 +34,7 @@ Users who want to:
 
 # Deployment
 
-- On linux VPS using Nginx and Dockercompose
+- On linux VPS using Cloudflare, host Nginx, and Docker Compose (frontend bound to `127.0.0.1:3003` behind host Nginx)
 
 # User flow
 
