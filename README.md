@@ -1,8 +1,15 @@
-# `>whoami_`
+![image](./branding/whoami-terminal.svg)
 
-Built to help people avoid emailing someone by their surname, understand who they are writing to, and explore name origins — powered by **System-1 decision models** instead of generative LLMs.
+<video width="320" height="240" controls>
+  <source src="/branding/whoami-feed.mp4" type="video/mp4">
+</video>
 
- **`>whoami_`** maps a name to its likely given/family split, country of origin on an interactive globe, sex probability, commonality, and birth-decade popularity.
+Built to help people:
+- avoid emailing someone by their surname 
+- understand who they are writing to
+- and explore name origins
+
+Powered by **System-1 decision models** instead of generative LLMs.
 
 ---
 
@@ -94,6 +101,7 @@ Copy `.env.example` to `.env` and adjust as needed:
 | `WHOAMI_DATABASE_PATH` | `../data/whoami.db` | SQLite file path (overridden to `/app/data/whoami.db` in Docker) |
 | `WHOAMI_CACHE_TTL_DAYS` | `30` | Days before a cached lookup expires |
 | `WHOAMI_MIN_NAME_PROBABILITY` | `0.5` | Minimum `is_real_name` probability to accept a query |
+| `WHOAMI_LOG_LEVEL` | `INFO` | Backend log verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
 | `WHOAMI_PORT` | `3003` | Localhost port exposed by the Docker Compose frontend |
 
 > **Tip:** Always pin a specific model version (such as `jev-1.16.0`) instead of a rolling alias so switching models automatically invalidates previous cache entries.
