@@ -71,6 +71,8 @@ class LookupRepository:
             llm_model=record.llm_model,
             request_payload=record.request_payload,
             result=record.result,
+            input_tokens=record.input_tokens,
+            estimated_cost_usd=record.estimated_cost_usd,
             created_at=to_utc_aware(record.created_at),
         )
 
@@ -81,6 +83,8 @@ class LookupRepository:
         llm_model: str,
         request_payload: dict[str, Any],
         result: dict[str, Any],
+        input_tokens: int = 0,
+        estimated_cost_usd: float = 0.0,
         created_at: datetime | None = None,
     ) -> StoredLookup:
         timestamp = created_at or datetime.now(UTC)
@@ -91,6 +95,8 @@ class LookupRepository:
             llm_model=llm_model,
             request_payload=request_payload,
             result=result,
+            input_tokens=input_tokens,
+            estimated_cost_usd=estimated_cost_usd,
             created_at=to_utc_naive(timestamp),
         )
 
@@ -105,5 +111,7 @@ class LookupRepository:
             llm_model=record.llm_model,
             request_payload=record.request_payload,
             result=record.result,
+            input_tokens=record.input_tokens,
+            estimated_cost_usd=record.estimated_cost_usd,
             created_at=to_utc_aware(timestamp),
         )

@@ -15,6 +15,8 @@ def test_saves_and_retrieves_fresh_cached_lookup(tmp_path: Path) -> None:
         llm_model="jev-1.16.0",
         request_payload={"state": "Marc-Anthony Smith"},
         result={"is_name": True, "display_name": "Marc-Anthony Smith"},
+        input_tokens=1850,
+        estimated_cost_usd=0.0000777,
         created_at=saved_at,
     )
 
@@ -32,6 +34,8 @@ def test_saves_and_retrieves_fresh_cached_lookup(tmp_path: Path) -> None:
     assert found.llm_model == "jev-1.16.0"
     assert found.request_payload == {"state": "Marc-Anthony Smith"}
     assert found.result == {"is_name": True, "display_name": "Marc-Anthony Smith"}
+    assert found.input_tokens == 1850
+    assert found.estimated_cost_usd == 0.0000777
     repository.close()
 
 

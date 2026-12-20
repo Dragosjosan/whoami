@@ -11,4 +11,6 @@ class StoredLookup(BaseModel):
     llm_model: str
     request_payload: dict[str, Any]
     result: dict[str, Any]
+    input_tokens: int = 0
+    estimated_cost_usd: float = 0.0
     created_at: datetime

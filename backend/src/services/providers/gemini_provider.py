@@ -84,4 +84,12 @@ class GeminiDecisionProvider(DecisionModelProvider):
                     },
                 )
 
-        return DecisionResponse(nouls=nouls, choices=choices, scores=scores)
+        input_tokens = (
+            raw_response.usage.total_input_tokens or 0 if raw_response.usage is not None else 0
+        )
+        return DecisionResponse(
+            nouls=nouls,
+            choices=choices,
+            scores=scores,
+            input_tokens=input_tokens,
+        )

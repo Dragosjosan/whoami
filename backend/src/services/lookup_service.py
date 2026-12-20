@@ -9,6 +9,7 @@ from schemas.lookup_response import (
     SexPrediction,
 )
 from schemas.name_input import ValidatedName
+from services.pricing import calculate_lookup_cost_usd
 from services.providers.base import DecisionModelProvider
 from services.question_builder import (
     COMMONALITY_LABELS,
@@ -191,12 +192,18 @@ class LookupService:
         decision_response = self.provider.evaluate_questions(decision_request)
         response = self.build_lookup_response(validated, decision_response)
 
+        estimated_cost_usd = calculate_lookup_cost_usd(
+            self.provider.model_name,
+            decision_response.input_tokens,
+        )
         self.repository.save_lookup(
             user_input=validated.user_input,
             normalized_input=validated.normalized_input,
             llm_model=self.provider.model_name,
             request_payload=decision_request.model_dump(mode="json"),
             result=response.model_dump(mode="json"),
+            input_tokens=decision_response.input_tokens,
+            estimated_cost_usd=estimated_cost_usd,
         )
         return response
 

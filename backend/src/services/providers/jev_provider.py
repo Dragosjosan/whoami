@@ -95,4 +95,10 @@ class JevDecisionProvider(DecisionModelProvider):
                     },
                 )
 
-        return DecisionResponse(nouls=nouls, choices=choices, scores=scores)
+        input_tokens = raw_response.usage.input_tokens or 0
+        return DecisionResponse(
+            nouls=nouls,
+            choices=choices,
+            scores=scores,
+            input_tokens=input_tokens,
+        )

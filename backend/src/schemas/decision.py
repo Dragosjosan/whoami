@@ -59,3 +59,4 @@ class DecisionResponse(BaseModel):
     nouls: dict[str, NoulAnswer] = Field(default_factory=dict)
     choices: dict[str, ChoiceAnswer] = Field(default_factory=dict)
     scores: dict[str, ScoreAnswer] = Field(default_factory=dict)
+    input_tokens: int = Field(default=0, ge=0)
