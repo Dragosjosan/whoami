@@ -1,4 +1,4 @@
-.PHONY: install install-backend install-frontend check lint format typecheck test build-frontend run-backend run-frontend build run stop clean
+.PHONY: install install-backend install-frontend check lint format typecheck test build-frontend run-backend run-frontend build run stop deploy-prod logs-prod clean
 
 install: install-backend install-frontend
 
@@ -40,6 +40,13 @@ run:
 
 stop:
 	docker compose down
+
+deploy-prod:
+	@test -f .env || (echo "Missing .env file. Copy .env.example to .env and configure your API key first." && exit 1)
+	docker compose up -d --build --wait
+
+logs-prod:
+	docker compose logs -f
 
 clean:
 	rm -rf backend/.pytest_cache backend/.ruff_cache frontend/dist
