@@ -9,7 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_NO_DEV=1
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-install-project
+RUN uv sync --locked --no-install-project
 
 COPY src ./src
 RUN mkdir -p /app/data
