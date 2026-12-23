@@ -25,7 +25,7 @@ def clean_display_name(raw_input: str) -> str:
 
 def normalize_name_input(raw_input: str) -> str:
     cleaned = clean_display_name(raw_input)
-    return cleaned.replace("’", "'").lower()
+    return cleaned.replace("’", "'")
 
 
 def is_valid_name_segment(segment: str) -> bool:

@@ -21,7 +21,7 @@ from services.question_builder import (
     build_candidate_name_splits,
     build_decision_request,
 )
-from services.validation_service import validate_name_input
+from services.validation_service import normalize_name_input, validate_name_input
 
 MAX_ORIGINS = 4
 MIN_ORIGIN_PERCENT = 2
@@ -167,6 +167,13 @@ def build_commonality(decision: DecisionResponse) -> tuple[int, str]:
     return tier, COMMONALITY_LABELS[tier - 1]
 
 
+def is_matching_cached_response(
+    cached_response: NameLookupResponse,
+    validated: ValidatedName,
+) -> bool:
+    return normalize_name_input(cached_response.display_name) == validated.normalized_input
+
+
 class LookupService:
     def __init__(
         self,
@@ -189,13 +196,14 @@ class LookupService:
             max_age_days=self.cache_ttl_days,
         )
         if cached_record is not None:
-            logger.info(
-                "lookup cache_hit normalized={!r} model={}",
-                validated.normalized_input,
-                self.provider.model_name,
-            )
             response = NameLookupResponse.model_validate(cached_record.result)
-            return response.model_copy(update={"cached": True})
+            if is_matching_cached_response(response, validated):
+                logger.info(
+                    "lookup cache_hit normalized={!r} model={}",
+                    validated.normalized_input,
+                    self.provider.model_name,
+                )
+                return response.model_copy(update={"cached": True})
 
         started_at = time.perf_counter()
         decision_request = build_decision_request(validated)
