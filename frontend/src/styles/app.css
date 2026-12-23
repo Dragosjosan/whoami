@@ -412,34 +412,10 @@
   font-size: var(--text-lg);
 }
 
-.insights {
-  gap: 0;
-  padding: 0;
-}
-
-.insights summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--space-4) var(--space-5);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
-  list-style: none;
-}
-
-.insights summary::-webkit-details-marker {
-  display: none;
-}
-
-.insights[open] summary .icon {
-  transform: rotate(180deg);
-}
-
 .secondary-grid {
   display: grid;
   grid-template-columns: 1fr 1fr 1.5fr;
   gap: var(--space-4);
-  padding: 0 var(--space-5) var(--space-5);
 }
 
 .metric-card {
@@ -628,14 +604,6 @@
 
   .globe-canvas {
     width: min(calc(100% - 88px), 252px);
-  }
-
-  .secondary-grid {
-    padding: 0 var(--space-3) var(--space-3);
-  }
-
-  .insights summary {
-    padding: var(--space-4);
   }
 
   .results-stack {
